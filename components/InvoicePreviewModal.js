@@ -1,13 +1,16 @@
 'use client';
 import { useState } from 'react';
-import { X, Send, Download } from 'lucide-react';
+import { X, Send, Download, Share } from 'lucide-react';
 import { savePdfFile } from '@/lib/savePdf';
+import { useNativeShare } from '@/lib/nativeShare';
+import { errorHaptic } from '@/lib/haptics';
 
 export default function InvoicePreviewModal({ isOpen, onClose, pdfDataUri, pdfBlob, fileName, invoiceData, onSendEmail }) {
     const [isSending, setIsSending] = useState(false);
     const [sendStatus, setSendStatus] = useState(null); // 'success' | 'error'
     const [errorMessage, setErrorMessage] = useState('');
     const [warningMessage, setWarningMessage] = useState('');
+    const canShare = useNativeShare();
 
     if (!isOpen) return null;
 
@@ -32,6 +35,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, pdfDataUri, pdfBl
             console.error('Error sending invoice:', error);
             setErrorMessage(error?.message || '');
             setSendStatus('error');
+            errorHaptic();
         } finally {
             setIsSending(false);
         }
@@ -73,8 +77,8 @@ export default function InvoicePreviewModal({ isOpen, onClose, pdfDataUri, pdfBl
                 {/* Footer */}
                 <div className="row-between" style={{ padding: '1.25rem 1.5rem', borderTop: '1px solid var(--line)', flexWrap: 'wrap', gap: '0.75rem' }}>
                     <button onClick={handleDownload} className="btn btn-outline">
-                        <Download size={17} />
-                        Download PDF
+                        {canShare ? <Share size={17} /> : <Download size={17} />}
+                        {canShare ? 'Share PDF' : 'Download PDF'}
                     </button>
 
                     <div className="row" style={{ flexWrap: 'wrap' }}>

@@ -1,0 +1,39 @@
+import { NextResponse } from 'next/server';
+import { requireUser } from '@/lib/requireUser';
+import { errorResponse } from '@/lib/apiErrors';
+import { parsePushToken } from '@/lib/pushToken';
+import { isApnsConfigured, sendPush } from '@/lib/apns';
+import { deviceTokensForUser, removeDeadTokens } from '@/lib/pushStore';
+
+export const runtime = 'nodejs';
+
+/** Sends a test notification to the phone that asked, so the person can see it works. */
+export async function POST(request) {
+    try {
+        const user = await requireUser();
+        if (!isApnsConfigured()) {
+            return NextResponse.json({ error: 'Notifications aren’t set up on the server yet.' }, { status: 503 });
+        }
+        const body = await request.json().catch(() => ({}));
+        const token = parsePushToken(body.token);
+        const tokens = (await deviceTokensForUser(user.id)).filter((t) => !token || t === token);
+        if (!tokens.length) {
+            return NextResponse.json({ error: 'This iPhone isn’t registered for notifications yet.' }, { status: 404 });
+        }
+
+        const results = await sendPush(tokens, {
+            title: 'LittleHours',
+            body: 'Notifications are working. You’ll get invoice and payment reminders here.',
+            url: '/settings',
+        });
+        await removeDeadTokens(results.filter((r) => r.dead).map((r) => r.token));
+        const failed = results.find((r) => !r.ok);
+        if (failed) {
+            console.error('[Push test] APNs refused:', failed.status, failed.reason);
+            return NextResponse.json({ error: `Apple refused the notification (${failed.reason || failed.status}).` }, { status: 502 });
+        }
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        return errorResponse(error, 'Push test', 'Could not send a test notification');
+    }
+}

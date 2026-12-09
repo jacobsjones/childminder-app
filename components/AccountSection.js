@@ -6,6 +6,7 @@ import { FormError } from '@/components/auth/AuthShell';
 import { guarded } from '@/components/auth/guarded';
 import { APPLE_CODE_HEADER } from '@/lib/appleRevokeHeader';
 import { hasNativeAppleSignIn, NativeAppleSignIn } from '@/lib/nativeAppleSignIn';
+import { forgetPushDevice } from '@/lib/nativePush';
 
 export default function AccountSection() {
     const { data: session } = authClient.useSession();
@@ -37,6 +38,7 @@ export default function AccountSection() {
         setSignOutError('');
         setSigningOut(true);
         await guarded(async () => {
+            await forgetPushDevice();
             const { error } = await authClient.signOut();
             if (error) {
                 setSignOutError(error.message || 'Couldn’t sign you out. Please try again.');

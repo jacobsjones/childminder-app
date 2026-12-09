@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { SpeechRecognition as NativeSpeech } from '@capacitor-community/speech-recognition';
+import { tapHaptic } from '@/lib/haptics';
 
 const LANGUAGE = 'en-GB';
 // Native recognition doesn't stop by itself: finish after this much quiet
@@ -130,6 +131,7 @@ export default function useSpeechInput({ onTranscript, onError }) {
         }));
 
         setIsListening(true);
+        tapHaptic();
         state.maxTimer = setTimeout(() => finishNative(), MAX_LISTEN_MS);
         try {
             await NativeSpeech.start({ language: LANGUAGE, partialResults: true, popup: false });

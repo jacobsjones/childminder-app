@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Plus, ChevronLeft, ChevronRight, Sun } from 'lucide-react';
 import HoursLogModal from '@/components/HoursLogModal';
 import { authClient } from '@/lib/authClient';
+import { successHaptic, tapHaptic } from '@/lib/haptics';
 
 const nameHash = (name) => name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 
@@ -91,6 +92,7 @@ export default function Dashboard() {
             });
 
             if (response.ok) {
+                successHaptic();
                 await loadData();
             }
         } catch (error) {
@@ -108,6 +110,7 @@ export default function Dashboard() {
                 });
 
                 if (response.ok) {
+                    tapHaptic();
                     await loadData();
                 }
             } catch (error) {

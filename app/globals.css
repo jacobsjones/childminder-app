@@ -670,6 +670,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .switch input:checked + .slider { background-color: var(--leaf); }
 .switch input:checked + .slider:before { transform: translateX(22px); }
 .switch input:focus-visible + .slider { outline: 3px solid var(--sky); outline-offset: 2px; }
+.switch input:disabled + .slider { opacity: 0.55; cursor: default; }
 
 /* ============ Day-of-week pills ============ */
 
