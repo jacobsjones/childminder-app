@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { Mic, MicOff, Loader2, Send, X, Sparkles, ShieldCheck } from 'lucide-react';
 import { isAuthPage } from '@/lib/authPaths';
+import useSpeechInput from '@/components/useSpeechInput';
 
 // Apple requires explicit permission before personal data is shared with a
 // third-party AI. Asked once per device, before the assistant's first use.
@@ -28,14 +29,13 @@ function saveAiConsent() {
 export default function VoiceAssistant() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [hasAiConsent, setHasAiConsent] = useState(false);
-    const [isListening, setIsListening] = useState(false);
+    const [voiceError, setVoiceError] = useState('');
     const [inputValue, setInputValue] = useState('');
     const [messages, setMessages] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
 
     const router = useRouter();
     const pathname = usePathname();
-    const recognitionRef = useRef(null);
     const messagesEndRef = useRef(null);
     const hasAiConsentRef = useRef(false);
 
@@ -58,8 +58,6 @@ export default function VoiceAssistant() {
     // Send message to API directly
     const sendMessage = async (content) => {
         if (!content.trim() || isLoading) return;
-        // A ref, not state: speech recognition calls the copy of this
-        // function captured on first render.
         if (!hasAiConsentRef.current) return;
 
         const userMessage = { role: 'user', content: content.trim() };
@@ -139,67 +137,22 @@ export default function VoiceAssistant() {
         }
     }, [messages]);
 
+    const { supported: voiceSupported, isListening, toggleListening, cancelListening } = useSpeechInput({
+        onTranscript: (text) => {
+            setVoiceError('');
+            sendMessage(text);
+        },
+        onError: setVoiceError,
+    });
+
+    // Closing the assistant mid-sentence stops listening without sending.
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!isDrawerOpen && isListening) cancelListening();
+    }, [isDrawerOpen, isListening, cancelListening]);
 
-            if (SpeechRecognition) {
-                const recognition = new SpeechRecognition();
-                recognition.continuous = false;
-                recognition.interimResults = false;
-                recognition.lang = 'en-GB';
-
-                recognition.onresult = (event) => {
-                    const transcript = event.results[0][0].transcript;
-                    setIsListening(false);
-
-                    if (transcript.trim()) {
-                        sendMessage(transcript);
-                    }
-                };
-
-                recognition.onerror = (event) => {
-                    console.error('Speech recognition error:', event.error);
-                    setIsListening(false);
-                };
-
-                recognition.onend = () => {
-                    setIsListening(false);
-                };
-
-                recognitionRef.current = recognition;
-            }
-        }
-
-        return () => {
-            if (recognitionRef.current) {
-                recognitionRef.current.abort();
-            }
-        };
-    }, []);
-
-    const toggleListening = () => {
-        if (!recognitionRef.current) {
-            alert('Speech recognition is not supported in your browser. Please use Chrome or Edge.');
-            return;
-        }
-
-        if (isListening) {
-            try {
-                recognitionRef.current.stop();
-            } catch (e) {
-                console.error('[Voice] Error stopping recognition:', e);
-            }
-            setIsListening(false);
-        } else {
-            setIsListening(true);
-            try {
-                recognitionRef.current.start();
-            } catch (e) {
-                console.error('[Voice] Error starting recognition:', e);
-                setIsListening(false);
-            }
-        }
+    const handleMicClick = () => {
+        setVoiceError('');
+        toggleListening();
     };
 
     if (isAuthPage(pathname)) return null;
@@ -312,6 +265,12 @@ export default function VoiceAssistant() {
                         <div ref={messagesEndRef} />
                     </div>
 
+                    {voiceError && (
+                        <p role="status" style={{ margin: 0, padding: '0.6rem 1rem 0', fontSize: '0.85rem', color: 'var(--ink-soft)' }}>
+                            {voiceError}
+                        </p>
+                    )}
+
                     {/* Input Area */}
                     <form
                         onSubmit={handleFormSubmit}
@@ -329,22 +288,24 @@ export default function VoiceAssistant() {
                                 border: '1.5px solid var(--line)',
                             }}
                         >
-                            <button
-                                type="button"
-                                onClick={toggleListening}
-                                className="btn btn-icon"
-                                style={{
-                                    width: '38px',
-                                    height: '38px',
-                                    background: isListening ? 'var(--berry)' : 'transparent',
-                                    color: isListening ? '#fff' : 'var(--ink-soft)',
-                                }}
-                                title={isListening ? 'Stop listening' : 'Speak instead'}
-                                aria-label={isListening ? 'Stop listening' : 'Start voice input'}
-                                aria-pressed={isListening}
-                            >
-                                {isListening ? <Mic size={19} /> : <MicOff size={19} />}
-                            </button>
+                            {voiceSupported && (
+                                <button
+                                    type="button"
+                                    onClick={handleMicClick}
+                                    className="btn btn-icon"
+                                    style={{
+                                        width: '38px',
+                                        height: '38px',
+                                        background: isListening ? 'var(--berry)' : 'transparent',
+                                        color: isListening ? '#fff' : 'var(--ink-soft)',
+                                    }}
+                                    title={isListening ? 'Stop listening' : 'Speak instead'}
+                                    aria-label={isListening ? 'Stop listening' : 'Start voice input'}
+                                    aria-pressed={isListening}
+                                >
+                                    {isListening ? <Mic size={19} /> : <MicOff size={19} />}
+                                </button>
+                            )}
                             <input
                                 type="text"
                                 value={inputValue}

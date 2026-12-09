@@ -1,17 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { authClient } from '@/lib/authClient';
 import { guarded } from '@/components/auth/guarded';
-
-// Native plugin compiled into the iOS app (ios/App/App/SceneDelegate.swift)
-const NativeAppleSignIn = registerPlugin('AppleSignIn');
+import { hasNativeAppleSignIn, NativeAppleSignIn } from '@/lib/nativeAppleSignIn';
 
 // 'web': redirect to Apple. 'native': the iOS sheet. null: hidden, e.g. an
 // older iOS build without the plugin, where a redirect would open Safari.
 function detectMode() {
     if (!Capacitor.isNativePlatform()) return 'web';
-    return Capacitor.isPluginAvailable('AppleSignIn') ? 'native' : null;
+    return hasNativeAppleSignIn() ? 'native' : null;
 }
 
 const APPLE_ERROR = 'Sign in with Apple didn’t work. Please try again.';
