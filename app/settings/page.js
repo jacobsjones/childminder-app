@@ -5,6 +5,7 @@ import { Moon, Sun, Monitor, Building2, FileText, Save } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import { DEFAULT_NOTES } from '@/lib/invoiceTemplate';
 import AccountSection from '@/components/AccountSection';
+import NotificationsSection from '@/components/NotificationsSection';
 
 const hintStyle = {
     color: 'var(--ink-soft)',
@@ -108,6 +109,8 @@ export default function SettingsPage() {
             </header>
 
             <AccountSection />
+
+            <NotificationsSection />
 
             {/* Appearance */}
             <section className="card" style={{ marginBottom: '1.5rem' }}>

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Camera, Send, MailWarning, Download, RotateCcw, Trash2 } from 'lucide-react';
+import { Camera, Send, MailWarning, Download, RotateCcw, Trash2, Share } from 'lucide-react';
 import { generateInvoicePDF } from '@/lib/pdfGenerator';
 import {
     availableMonthKeys,
@@ -13,6 +13,8 @@ import {
 import InvoicePreviewModal from '@/components/InvoicePreviewModal';
 import { canRebuildInvoice, storedInvoiceFileName } from '@/lib/storedInvoice';
 import { savePdfFile } from '@/lib/savePdf';
+import { useNativeShare } from '@/lib/nativeShare';
+import { successHaptic, tapHaptic } from '@/lib/haptics';
 
 const nameHash = (name) => name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 
@@ -61,6 +63,7 @@ export default function FinancesPage() {
     // Invoice history filters: 'recent', 'all', or a single 'YYYY-MM'
     const [historyMonth, setHistoryMonth] = useState('recent');
     const [hidePaid, setHidePaid] = useState(false);
+    const canShare = useNativeShare();
 
     // Remember the history filters on this device
     useEffect(() => {
@@ -206,6 +209,7 @@ export default function FinancesPage() {
             throw new Error(error.error || 'Failed to send invoice');
         }
 
+        successHaptic();
         return await response.json();
     };
 
@@ -261,6 +265,8 @@ export default function FinancesPage() {
 
             const { invoice: updated } = await response.json();
             setInvoices(prev => prev.map(item => (item.id === updated.id ? updated : item)));
+            if (updated.status === 'Paid') successHaptic();
+            else tapHaptic();
         } catch (error) {
             console.error('Failed to update invoice status:', error);
             alert(error.message);
@@ -592,12 +598,12 @@ export default function FinancesPage() {
                                                 onClick={() => handleDownloadPast(invoice)}
                                                 disabled={downloadState[invoice.id] === 'loading'}
                                             >
-                                                <Download size={16} />
+                                                {canShare ? <Share size={16} /> : <Download size={16} />}
                                                 {downloadState[invoice.id] === 'loading'
                                                     ? 'Preparing…'
                                                     : downloadState[invoice.id]
                                                         ? 'Tap to save'
-                                                        : 'Download'}
+                                                        : canShare ? 'Share' : 'Download'}
                                             </button>
                                             <button
                                                 className="btn btn-ghost"

@@ -24,6 +24,7 @@ export default function PrivacyPage() {
                 <li><strong>Your business details:</strong> what you enter in Settings to appear on invoices, such as your business name, address, registration number and bank details.</li>
                 <li><strong>Children and parents:</strong> the children you add, their parents’ email addresses, the hours you log, and the invoices you create and send.</li>
                 <li><strong>Assistant messages:</strong> what you type or say to the assistant, if you choose to use it.</li>
+                <li><strong>Notifications:</strong> if you turn on reminders in the iPhone app, a device token Apple gives us to deliver them, and which reminders you chose. It is deleted when you sign out or delete your account.</li>
                 <li><strong>Sign-in and usage records:</strong> when you sign in, your IP address and device type, which keep your account secure; and a count of invoice emails and assistant requests, which enforces daily limits.</li>
             </ul>
             <p>Your colour theme and your assistant chat history are kept only on your device.</p>
@@ -61,7 +62,7 @@ export default function PrivacyPage() {
                 <li><strong>Neon</strong>: stores the database.</li>
                 <li><strong>Resend</strong>: sends invoice and password-reset emails.</li>
                 <li><strong>OpenAI</strong>: powers the assistant, only when you use it.</li>
-                <li><strong>Apple</strong>: provides Sign in with Apple, if you choose it.</li>
+                <li><strong>Apple</strong>: provides Sign in with Apple, if you choose it, and delivers reminder notifications, if you turn them on. A reminder’s text, such as the names of children still to invoice, passes through Apple to reach your iPhone.</li>
             </ul>
             <p>
                 Some of these providers process information outside the UK, including in the United States. Where they do,

@@ -19,6 +19,12 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: 'never',
   },
+  plugins: {
+    // Show reminders as a banner even when the app is open.
+    PushNotifications: {
+      presentationOptions: ['alert', 'sound'],
+    },
+  },
 };
 
 export default config;
