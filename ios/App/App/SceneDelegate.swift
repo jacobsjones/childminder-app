@@ -42,7 +42,8 @@ class AppViewController: CAPBridgeViewController {
 }
 
 /// Shows the native Sign in with Apple sheet and hands the identity token to
-/// the web app, which signs in with it through Better Auth.
+/// the web app, which signs in with it through Better Auth. Also used when
+/// deleting an account, for a fresh authorization code to revoke.
 @objc(AppleSignInPlugin)
 public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     public let identifier = "AppleSignInPlugin"
@@ -91,7 +92,10 @@ public class AppleSignInPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationCont
         let name = [credential.fullName?.givenName, credential.fullName?.familyName]
             .compactMap { $0 }
             .joined(separator: " ")
-        call.resolve(["identityToken": token, "name": name, "email": credential.email ?? ""])
+        // The authorization code lets the server revoke this sign-in with
+        // Apple when the account is deleted (App Store guideline 5.1.1(v)).
+        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        call.resolve(["identityToken": token, "authorizationCode": code, "name": name, "email": credential.email ?? ""])
     }
 
     public func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {

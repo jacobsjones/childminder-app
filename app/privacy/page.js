@@ -72,7 +72,7 @@ export default function PrivacyPage() {
             <p>
                 We keep your information for as long as you have an account. You can delete your account at any time in
                 <strong> Settings → Account → Delete account</strong>. This immediately deletes your account, children,
-                attendance, invoices and settings. Copies may remain in our database provider’s backups for a short time
+                attendance, invoices and settings, and disconnects Sign in with Apple if you used it. Copies may remain in our database provider’s backups for a short time
                 before they are overwritten.
             </p>
 

@@ -40,7 +40,8 @@ export default function SupportPage() {
             <h2>How do I delete my account?</h2>
             <p>
                 In the app, go to <strong>Settings → Account → Delete account</strong>. This permanently deletes your account
-                and everything in it: children, hours, invoices and settings.
+                and everything in it: children, hours, invoices and settings. If you use Sign in with Apple, it also
+                disconnects LittleHours from your Apple ID.
             </p>
 
             <h2>Your privacy</h2>
