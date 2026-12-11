@@ -35,10 +35,10 @@ App Store guideline 4.2 ("more than a repackaged website"):
 | --- | --- |
 | `APNS_KEY_ID` | the Key ID from step 1.3 |
 | `APNS_PRIVATE_KEY` | the whole contents of the `.p8` file, including the BEGIN/END lines |
-| `APNS_TEAM_ID` | your Team ID (optional: `APPLE_TEAM_ID` is used if this is empty) |
+| `APNS_TEAM_ID` | your Team ID (10 characters, top right of the Apple Developer site). Only optional if `APPLE_TEAM_ID` is set in Production |
 | `CRON_SECRET` | a long random string, e.g. `openssl rand -hex 32` |
 
-Then redeploy so the variables take effect. `vercel.json` schedules
+Tick the **Production** environment for each one, then redeploy (Deployments > latest > Redeploy) so the variables take effect. `vercel.json` schedules
 `/api/cron/reminders` daily at 08:00 UTC (8am in winter, 9am in summer; on
 Vercel's Hobby plan it can run any time within that hour). Vercel sends
 `CRON_SECRET` with each call; without it the route answers 401.

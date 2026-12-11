@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { generateKeyPair, exportPKCS8, decodeProtectedHeader, decodeJwt } from 'jose';
-import { apnsConfig, buildPayload, isApnsConfigured, isDeadToken, resetApnsTokenCache, sendPush } from '../lib/apns.js';
+import { generateKeyPair, exportPKCS8, importPKCS8, decodeProtectedHeader, decodeJwt } from 'jose';
+import { apnsConfig, missingApnsVariables, normalizePrivateKey, buildPayload, isApnsConfigured, isDeadToken, resetApnsTokenCache, sendPush } from '../lib/apns.js';
 import { parsePushToken } from '../lib/pushToken.js';
 
 const { privateKey } = await generateKeyPair('ES256', { extractable: true });
@@ -46,8 +46,8 @@ function fakeConnect(answers = {}) {
 }
 
 test('reads config from env, with the SIWA team id and bundle id as fallbacks', () => {
-    const fromEnv = apnsConfig({ APNS_KEY_ID: 'K', APPLE_TEAM_ID: 'T', APNS_PRIVATE_KEY: 'a\\nb', APPLE_APP_BUNDLE_IDENTIFIER: 'com.x' });
-    assert.deepEqual(fromEnv, { keyId: 'K', teamId: 'T', privateKey: 'a\nb', bundleId: 'com.x', environment: 'production' });
+    const fromEnv = apnsConfig({ APNS_KEY_ID: 'K', APPLE_TEAM_ID: 'T', APNS_PRIVATE_KEY: config.privateKey, APPLE_APP_BUNDLE_IDENTIFIER: 'com.x' });
+    assert.deepEqual(fromEnv, { keyId: 'K', teamId: 'T', privateKey: normalizePrivateKey(config.privateKey), bundleId: 'com.x', environment: 'production' });
     assert.equal(apnsConfig({ APNS_ENVIRONMENT: 'sandbox' }).environment, 'sandbox');
     assert.equal(isApnsConfigured(apnsConfig({})), false);
     assert.equal(isApnsConfigured(fromEnv), true);
@@ -110,4 +110,31 @@ test('device tokens must be hex and are lower-cased', () => {
     assert.equal(parsePushToken('AB'.repeat(32)), 'ab'.repeat(32));
     assert.equal(parsePushToken('not-a-token'), null);
     assert.equal(parsePushToken(42), null);
+});
+
+test('names the missing variables, never their values', () => {
+    assert.deepEqual(missingApnsVariables(apnsConfig({ APNS_KEY_ID: 'K', APNS_PRIVATE_KEY: 'secret' })), ['APNS_TEAM_ID']);
+    assert.deepEqual(missingApnsVariables(apnsConfig({})), ['APNS_KEY_ID', 'APNS_TEAM_ID', 'APNS_PRIVATE_KEY']);
+});
+
+test('reads the .p8 key however it was pasted', async () => {
+    const pem = config.privateKey;
+    const body = pem.replace(/-----[A-Z ]+-----/g, '').replace(/\s/g, '');
+    const pastes = [
+        pem,
+        `  ${pem}  `,
+        `"${pem}"`,
+        pem.replace(/\n/g, '\\n'),
+        pem.replace(/\n/g, ' '),
+        pem.replace(/\n/g, '\r\n'),
+        body,
+        `"${body}"`,
+    ];
+    for (const paste of pastes) {
+        const normalised = normalizePrivateKey(paste);
+        assert.ok(normalised.startsWith('-----BEGIN PRIVATE KEY-----\n'), paste);
+        await importPKCS8(normalised, 'ES256');
+    }
+    assert.equal(normalizePrivateKey(''), undefined);
+    assert.equal(normalizePrivateKey(undefined), undefined);
 });

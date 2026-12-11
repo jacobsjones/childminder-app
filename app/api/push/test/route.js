@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/requireUser';
 import { errorResponse } from '@/lib/apiErrors';
 import { parsePushToken } from '@/lib/pushToken';
-import { isApnsConfigured, sendPush } from '@/lib/apns';
+import { isApnsConfigured, missingApnsVariables, sendPush } from '@/lib/apns';
 import { deviceTokensForUser, removeDeadTokens } from '@/lib/pushStore';
 
 export const runtime = 'nodejs';
@@ -12,7 +12,9 @@ export async function POST(request) {
     try {
         const user = await requireUser();
         if (!isApnsConfigured()) {
-            return NextResponse.json({ error: 'Notifications aren’t set up on the server yet.' }, { status: 503 });
+            const missing = missingApnsVariables().join(', ');
+            console.error('[Push test] Missing environment variables:', missing);
+            return NextResponse.json({ error: `Notifications aren’t set up on the server yet. Missing in Vercel: ${missing}.` }, { status: 503 });
         }
         const body = await request.json().catch(() => ({}));
         const token = parsePushToken(body.token);
@@ -30,7 +32,12 @@ export async function POST(request) {
         const failed = results.find((r) => !r.ok);
         if (failed) {
             console.error('[Push test] APNs refused:', failed.status, failed.reason);
-            return NextResponse.json({ error: `Apple refused the notification (${failed.reason || failed.status}).` }, { status: 502 });
+            const message = failed.status
+                ? `Apple refused the notification (${failed.reason || failed.status}).`
+                : /pkcs8|PKCS#8|key/i.test(failed.reason || '')
+                    ? 'The APNs key in Vercel (APNS_PRIVATE_KEY) couldn’t be read. Paste the whole .p8 file again.'
+                    : `Couldn’t reach Apple (${failed.reason || 'unknown error'}).`;
+            return NextResponse.json({ error: message }, { status: 502 });
         }
         return NextResponse.json({ success: true });
     } catch (error) {
