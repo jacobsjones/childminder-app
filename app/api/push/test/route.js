@@ -32,7 +32,12 @@ export async function POST(request) {
         const failed = results.find((r) => !r.ok);
         if (failed) {
             console.error('[Push test] APNs refused:', failed.status, failed.reason);
-            return NextResponse.json({ error: `Apple refused the notification (${failed.reason || failed.status}).` }, { status: 502 });
+            const message = failed.status
+                ? `Apple refused the notification (${failed.reason || failed.status}).`
+                : /pkcs8|PKCS#8|key/i.test(failed.reason || '')
+                    ? 'The APNs key in Vercel (APNS_PRIVATE_KEY) couldn’t be read. Paste the whole .p8 file again.'
+                    : `Couldn’t reach Apple (${failed.reason || 'unknown error'}).`;
+            return NextResponse.json({ error: message }, { status: 502 });
         }
         return NextResponse.json({ success: true });
     } catch (error) {
