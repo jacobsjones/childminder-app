@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { generateKeyPair, exportPKCS8, decodeProtectedHeader, decodeJwt } from 'jose';
-import { apnsConfig, buildPayload, isApnsConfigured, isDeadToken, resetApnsTokenCache, sendPush } from '../lib/apns.js';
+import { apnsConfig, missingApnsVariables, buildPayload, isApnsConfigured, isDeadToken, resetApnsTokenCache, sendPush } from '../lib/apns.js';
 import { parsePushToken } from '../lib/pushToken.js';
 
 const { privateKey } = await generateKeyPair('ES256', { extractable: true });
@@ -110,4 +110,9 @@ test('device tokens must be hex and are lower-cased', () => {
     assert.equal(parsePushToken('AB'.repeat(32)), 'ab'.repeat(32));
     assert.equal(parsePushToken('not-a-token'), null);
     assert.equal(parsePushToken(42), null);
+});
+
+test('names the missing variables, never their values', () => {
+    assert.deepEqual(missingApnsVariables(apnsConfig({ APNS_KEY_ID: 'K', APNS_PRIVATE_KEY: 'secret' })), ['APNS_TEAM_ID']);
+    assert.deepEqual(missingApnsVariables(apnsConfig({})), ['APNS_KEY_ID', 'APNS_TEAM_ID', 'APNS_PRIVATE_KEY']);
 });

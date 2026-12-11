@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireUser } from '@/lib/requireUser';
 import { errorResponse } from '@/lib/apiErrors';
 import { parsePushToken } from '@/lib/pushToken';
-import { isApnsConfigured, sendPush } from '@/lib/apns';
+import { isApnsConfigured, missingApnsVariables, sendPush } from '@/lib/apns';
 import { deviceTokensForUser, removeDeadTokens } from '@/lib/pushStore';
 
 export const runtime = 'nodejs';
@@ -12,7 +12,9 @@ export async function POST(request) {
     try {
         const user = await requireUser();
         if (!isApnsConfigured()) {
-            return NextResponse.json({ error: 'Notifications aren’t set up on the server yet.' }, { status: 503 });
+            const missing = missingApnsVariables().join(', ');
+            console.error('[Push test] Missing environment variables:', missing);
+            return NextResponse.json({ error: `Notifications aren’t set up on the server yet. Missing in Vercel: ${missing}.` }, { status: 503 });
         }
         const body = await request.json().catch(() => ({}));
         const token = parsePushToken(body.token);
