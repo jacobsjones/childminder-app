@@ -11,7 +11,8 @@
     "test:limits": "node --env-file=.env.local --import tsx --test tests/limits.test.mjs",
     "test:isolation": "node --env-file=.env.local --test tests/isolation.test.mjs",
     "test:apple-revoke": "node --import tsx --test tests/appleRevoke.test.mjs",
-    "test:push": "node --test tests/reminders.test.mjs tests/apns.test.mjs"
+    "test:push": "node --test tests/reminders.test.mjs tests/apns.test.mjs",
+    "test:onboarding": "node --test tests/onboarding.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.18",
