@@ -218,7 +218,7 @@ function GardenArt() {
             <ellipse cx="86" cy="70" rx="38" ry="12" fill="var(--surface)" opacity="0.9" />
             <ellipse cx="112" cy="62" rx="24" ry="12" fill="var(--surface)" opacity="0.9" />
             <path d="M0 196 C70 160 140 214 210 186 C270 162 320 190 360 180 L360 270 L0 270 Z" fill="var(--leaf-soft)" />
-            <path d="M0 228 C100 204 230 248 360 222 L360 270 L0 270 Z" fill="oklch(0.84 0.07 150)" />
+            <path d="M0 228 C100 204 230 248 360 222 L360 270 L0 270 Z" fill="var(--leaf)" opacity="0.35" />
             {[
                 { x: 104, h: 64, fill: 'var(--leaf)' },
                 { x: 180, h: 88, fill: 'var(--sky)' },
