@@ -14,7 +14,11 @@ function detectMode() {
 
 const APPLE_ERROR = 'Sign in with Apple didn’t work. Please try again.';
 
-export default function AppleSignInButton({ onError }) {
+// onSignedIn runs after the native sheet signs in (default: go home). The
+// web flow leaves the page for Apple and comes back to '/' instead.
+const goHome = () => { window.location.href = '/'; };
+
+export default function AppleSignInButton({ onError, onSignedIn = goHome, label = 'Sign in with Apple' }) {
     const [mode, setMode] = useState(null);
     const [busy, setBusy] = useState(false);
 
@@ -47,7 +51,7 @@ export default function AppleSignInButton({ onError }) {
                     idToken: { token: identityToken, user },
                 });
                 if (error) throw new Error(error.message);
-                window.location.href = '/';
+                await onSignedIn();
             } catch (error) {
                 if (error?.code === 'CANCELED') return setBusy(false);
                 console.error('Apple sign-in failed:', error);
@@ -68,7 +72,7 @@ export default function AppleSignInButton({ onError }) {
             <svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true" fill="currentColor">
                 <path d="M13.2 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8C3.7 4.9 2.2 5.8 1.4 7.2c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 2.9 2.4 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.4-.9-2.4-4.1zM11 3.2c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z" />
             </svg>
-            {busy ? 'Signing in…' : 'Sign in with Apple'}
+            {busy ? 'Signing in…' : label}
         </button>
         <p style={{ textAlign: 'center', color: 'var(--ink-soft)', margin: '1rem 0', fontSize: '0.9rem' }}>or</p>
         </>

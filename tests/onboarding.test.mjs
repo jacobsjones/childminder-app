@@ -3,7 +3,7 @@
 // No database or network: run with `npm run test:onboarding`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAnswers, suggestedBusinessName } from '../lib/onboarding/schema.js';
+import { parseAnswers, parseRate, suggestedBusinessName } from '../lib/onboarding/schema.js';
 import { DRAFT_KEY, parseDraft, readDraft, saveDraft, clearDraft, readyAnswers } from '../lib/onboarding/draft.js';
 import { planApply } from '../lib/onboarding/apply.js';
 import { STEPS, visibleSteps, questionCount } from '../lib/onboarding/questions.js';
@@ -61,6 +61,20 @@ test('drops fields it does not know, so old or tampered drafts still parse', () 
     const result = parseAnswers({ ...full, isAdmin: true });
     assert.equal(result.ok, true);
     assert.equal('isAdmin' in result.answers, false);
+});
+
+test('reads typed rates, with or without the pound sign', () => {
+    assert.equal(parseRate('6.5'), 6.5);
+    assert.equal(parseRate('£6.50'), 6.5);
+    assert.equal(parseRate(' 7 '), 7);
+    assert.equal(parseRate('0'), 0);
+    assert.equal(parseRate('100'), 100);
+    assert.equal(parseRate('100.01'), null);
+    assert.equal(parseRate('6.555'), null);
+    assert.equal(parseRate('6,50'), null);
+    assert.equal(parseRate('-1'), null);
+    assert.equal(parseRate(''), null);
+    assert.equal(parseRate(undefined), null);
 });
 
 test('suggests a business name from the first name', () => {
