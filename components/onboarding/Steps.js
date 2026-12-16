@@ -2,10 +2,39 @@
 import { useState } from 'react';
 import { tapHaptic } from '@/lib/haptics';
 import { parseRate } from '@/lib/onboarding/schema';
+import { spokenChoice, spokenFirstName, spokenName, spokenRate, spokenText, spokenYesNo } from '@/lib/onboarding/voice';
+import useSpeechInput, { voiceInputAvailable } from '@/components/useSpeechInput';
+import VoiceButton, { OrType } from '@/components/onboarding/VoiceButton';
 import styles from '@/components/onboarding/Onboarding.module.css';
 
 // One component per kind of first-run step. Each gets the step definition,
 // the question text, the current answer (value) and onAnswer(value).
+
+/**
+ * Voice input for one question. `read` turns what was heard into an answer
+ * (or a falsy value when it can't); `apply` receives it. Otherwise the screen
+ * shows what was heard, so it can be fixed by hand.
+ */
+function useVoiceAnswer({ read, apply, notUnderstood }) {
+    const [message, setMessage] = useState('');
+    // Steps mount in the browser only, so this can run during render: when
+    // voice works the keyboard stays down and the mic leads.
+    const [canSpeak] = useState(() => voiceInputAvailable());
+    const voice = useSpeechInput({
+        onTranscript: (heard) => {
+            const result = read(heard);
+            // false is an answer ("no"); only null, undefined or '' mean not understood.
+            if (result === null || result === undefined || result === '') {
+                setMessage(notUnderstood(heard));
+            } else {
+                setMessage('');
+                apply(result);
+            }
+        },
+        onError: setMessage,
+    });
+    return { voice, message, canSpeak };
+}
 
 function Question({ headingRef, children }) {
     return <h1 ref={headingRef} tabIndex={-1} className={styles.question}>{children}</h1>;
@@ -28,7 +57,7 @@ export function WelcomeStep({ onAnswer, headingRef }) {
         <div className={styles.welcome}>
             <GardenArt />
             <Question headingRef={headingRef}>Your hours and invoices, looked after</Question>
-            <p className={styles.hint}>Answer a few quick questions and your first invoice is ready to go. It takes about a minute, and you only make an account at the end.</p>
+            <p className={styles.hint}>Answer a few quick questions, by voice or by typing, and your first invoice is ready to go. It takes about a minute, and you only make an account at the end.</p>
             <div className={styles.footer}>
                 <button type="button" className="btn btn-primary btn-lg" onClick={() => { tapHaptic(); onAnswer(); }}>
                     Get started
@@ -43,10 +72,17 @@ export function TextStep({ step, question, value, onAnswer, headingRef }) {
     const [text, setText] = useState(value ?? '');
     const trimmed = text.trim();
     const hintId = `${step.id}-hint`;
+    const { voice, message, canSpeak } = useVoiceAnswer({
+        read: step.field === 'name' ? spokenName : spokenText,
+        apply: setText,
+        notUnderstood: () => 'Didn’t catch that. Try again, or type it.',
+    });
     return (
         <form onSubmit={(e) => { e.preventDefault(); if (trimmed) onAnswer(trimmed); }} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <Question headingRef={headingRef}>{question}</Question>
             <Hint id={hintId}>{step.hint}</Hint>
+            <VoiceButton voice={voice} message={message} />
+            <OrType show={voice.supported} />
             <label htmlFor={step.id} className={styles.srOnly}>{question}</label>
             <input
                 id={step.id}
@@ -59,7 +95,7 @@ export function TextStep({ step, question, value, onAnswer, headingRef }) {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={step.field === 'businessName' ? 'e.g. Little Acorns Childcare' : ''}
-                autoFocus
+                autoFocus={!canSpeak}
                 enterKeyHint="next"
             />
             <Continue disabled={!trimmed} />
@@ -75,10 +111,17 @@ export function ChoiceStep({ step, question, value, onAnswer, headingRef }) {
         // A moment to see the choice land before moving on.
         setTimeout(() => onAnswer(option), 180);
     };
+    const { voice, message } = useVoiceAnswer({
+        read: (heard) => spokenChoice(heard, step.options.map((o) => o.value)),
+        apply: choose,
+        notUnderstood: (heard) => `Heard “${heard}”. Say one of the options below, or tap it.`,
+    });
     return (
         <>
             <Question headingRef={headingRef}>{question}</Question>
             <Hint>{step.hint}</Hint>
+            <VoiceButton voice={voice} message={message} label="Tap and say which one" />
+            {voice.supported && <p className={styles.orType}><span>or tap one</span></p>}
             <div className={styles.options} role="group" aria-label={question}>
                 {step.options.map((option) => (
                     <button
@@ -100,10 +143,16 @@ export function RateStep({ step, question, value, onAnswer, headingRef }) {
     const [text, setText] = useState(value == null ? '' : value.toFixed(2));
     const rate = parseRate(text);
     const showError = text !== '' && rate === null;
+    const { voice, message, canSpeak } = useVoiceAnswer({
+        read: spokenRate,
+        apply: (heard) => setText(heard.toFixed(2)),
+        notUnderstood: (heard) => `Heard “${heard}”. Try saying “six pounds fifty”, or type it.`,
+    });
     return (
         <form onSubmit={(e) => { e.preventDefault(); if (rate !== null) onAnswer(rate); }} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <Question headingRef={headingRef}>{question}</Question>
             <Hint id="rate-hint">{step.hint}</Hint>
+            <VoiceButton voice={voice} message={message} label="Tap and say your rate" />
             <div className={styles.rate}>
                 <span aria-hidden="true">£</span>
                 <label htmlFor="rate" className={styles.srOnly}>Hourly rate in pounds</label>
@@ -117,7 +166,7 @@ export function RateStep({ step, question, value, onAnswer, headingRef }) {
                     placeholder="0.00"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    autoFocus
+                    autoFocus={!canSpeak}
                     enterKeyHint="next"
                 />
                 <span className={styles.perHour}>an hour</span>
@@ -131,10 +180,17 @@ export function RateStep({ step, question, value, onAnswer, headingRef }) {
 export function ChildStep({ step, question, value, onAnswer, headingRef }) {
     const [name, setName] = useState(value?.name ?? '');
     const trimmed = name.trim();
+    const { voice, message, canSpeak } = useVoiceAnswer({
+        read: spokenFirstName,
+        apply: setName,
+        notUnderstood: () => 'Didn’t catch that. Try again, or type it.',
+    });
     return (
         <form onSubmit={(e) => { e.preventDefault(); if (trimmed) onAnswer({ name: trimmed }); }} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <Question headingRef={headingRef}>{question}</Question>
             <Hint id="child-hint">{step.hint}</Hint>
+            <VoiceButton voice={voice} message={message} label="Tap and say their name" />
+            <OrType show={voice.supported} />
             <label htmlFor="child-name" className={styles.srOnly}>Child’s first name</label>
             <input
                 id="child-name"
@@ -147,7 +203,7 @@ export function ChildStep({ step, question, value, onAnswer, headingRef }) {
                 placeholder="First name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                autoFocus
+                autoFocus={!canSpeak}
                 enterKeyHint="next"
             />
             <Continue disabled={!trimmed} />
@@ -156,11 +212,16 @@ export function ChildStep({ step, question, value, onAnswer, headingRef }) {
 }
 
 export function RemindersStep({ step, question, onAnswer, headingRef }) {
+    const { voice, message } = useVoiceAnswer({
+        read: spokenYesNo,
+        apply: onAnswer,
+        notUnderstood: (heard) => `Heard “${heard}”. Say yes or not now, or tap below.`,
+    });
     return (
         <>
             <Question headingRef={headingRef}>{question}</Question>
             <Hint>{step.hint}</Hint>
-            <BellArt />
+            {voice.supported ? <VoiceButton voice={voice} message={message} label="Tap and say yes or no" /> : <BellArt />}
             <div className={styles.footer}>
                 <button type="button" className="btn btn-primary btn-lg" onClick={() => { tapHaptic(); onAnswer(true); }}>
                     Yes, remind me

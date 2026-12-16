@@ -22,8 +22,13 @@ function detectMode() {
     return window.SpeechRecognition || window.webkitSpeechRecognition ? 'web' : null;
 }
 
+/** Whether this device can take voice input at all. Call in the browser only. */
+export function voiceInputAvailable() {
+    return detectMode() !== null;
+}
+
 /**
- * Voice input for the assistant. Calls onTranscript(text) once per utterance
+ * Voice input for the assistant and the first-run questions. Calls onTranscript(text) once per utterance
  * and onError(message) when voice input can't be used.
  */
 export default function useSpeechInput({ onTranscript, onError }) {

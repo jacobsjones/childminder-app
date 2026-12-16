@@ -44,12 +44,23 @@ reminders create `push_devices`. `npm run db:migrate` also creates them.
 - Once a browser has been signed in, the `lh_returning` cookie sends it to
   `/sign-in` after a sign-out instead of through the questions again.
 
+## Voice answers
+
+Every question has a large mic button above the text box, using the same
+speech input as the assistant (`components/useSpeechInput.js`: iOS speech
+recognition in the app, the Web Speech API in browsers that have it). The
+first tap asks for microphone and speech permission. What was heard is read
+by `lib/onboarding/voice.js` ("six pounds fifty" becomes £6.50, "I'm a
+nanny" picks Nanny). If it can't tell, the screen says what it heard and
+the person can try again or type. Where voice isn't available the mic is
+hidden and the keyboard opens as usual.
+
 ## Testing on a phone
 
 - To see the questions again on a test phone: sign out, then in Safari's Web
   Inspector run `localStorage.removeItem('lh.onboarding.v1')` and delete the
   `lh_returning` cookie, or delete and reinstall the app.
-- `npm run test:onboarding`: answers, draft, routing rules (no database).
+- `npm run test:onboarding`: answers, draft, routing rules and reading spoken answers (no database).
 - `npm run test:onboarding-db` with `TEST_POSTGRES_URL` set to a throwaway
   local Postgres: the save itself. It drops and recreates tables, so never
   point it at Neon.
