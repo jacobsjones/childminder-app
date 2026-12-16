@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import Navigation from '@/components/Navigation';
 import VoiceAssistant from '@/components/VoiceAssistant';
 import NativeAppBridge from '@/components/NativeAppBridge';
+import OnboardingFinisher from '@/components/onboarding/OnboardingFinisher';
 
 const fredoka = Fredoka({
     subsets: ['latin'],
@@ -47,6 +48,7 @@ export default function RootLayout({ children }) {
                     </div>
                     <VoiceAssistant />
                     <NativeAppBridge />
+                    <OnboardingFinisher />
                 </ThemeProvider>
             </body>
         </html>

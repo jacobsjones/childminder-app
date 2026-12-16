@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PublicPage from '@/components/PublicPage';
 import { CONTACT_EMAIL, OPERATOR_NAME, POLICY_UPDATED } from '@/lib/siteInfo';
+import { onboardingEnabled } from '@/lib/authPaths';
 
 export const metadata = {
     title: 'Privacy policy · LittleHours',
@@ -21,6 +22,7 @@ export default function PrivacyPage() {
             <h2>What we collect</h2>
             <ul>
                 <li><strong>Your account:</strong> your name and email address, and your password (stored only as a secure hash). If you use Sign in with Apple, we receive the name and email Apple shares with us.</li>
+                {onboardingEnabled() && <li><strong>Your first-run answers:</strong> when you first open LittleHours it asks a few questions (your name, which best describes your work, your usual hourly rate, your business name and your first child’s first name). These stay on your device until you create an account, and are then saved with it to set up your Settings and your first child. If you never create an account, they never leave your device.</li>}
                 <li><strong>Your business details:</strong> what you enter in Settings to appear on invoices, such as your business name, address, registration number and bank details.</li>
                 <li><strong>Children and parents:</strong> the children you add, their parents’ email addresses, the hours you log, and the invoices you create and send.</li>
                 <li><strong>Assistant messages:</strong> what you type or say to the assistant, if you choose to use it.</li>

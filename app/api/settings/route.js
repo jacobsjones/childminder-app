@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSettings, saveSettings } from '@/lib/serverStore';
 import { requireUser } from '@/lib/requireUser';
+import { getProfileRole } from '@/lib/profileStore';
 import { errorResponse } from '@/lib/apiErrors';
 
 export const runtime = 'nodejs';
@@ -8,7 +9,9 @@ export const runtime = 'nodejs';
 export async function GET() {
     try {
         const user = await requireUser();
-        return NextResponse.json(await getSettings(user.id));
+        const [settings, role] = await Promise.all([getSettings(user.id), getProfileRole(user.id)]);
+        // role (from the first-run questions) only decides which fields Settings shows
+        return NextResponse.json({ ...settings, role });
     } catch (error) {
         return errorResponse(error, 'Settings API GET', 'Failed to get settings');
     }

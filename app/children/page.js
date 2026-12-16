@@ -33,7 +33,8 @@ export default function ChildrenPage() {
 
         if (name) {
             try {
-                const newChild = { name, rate: 0 };
+                // No rate: the server starts the child on the usual rate from Settings
+                const newChild = { name };
                 const response = await fetch('/api/children', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

@@ -6,7 +6,7 @@ import AuthShell, { FormError } from '@/components/auth/AuthShell';
 import AppleSignInButton from '@/components/auth/AppleSignInButton';
 import { guarded } from '@/components/auth/guarded';
 
-export default function SignInForm({ appleEnabled }) {
+export default function SignInForm({ appleEnabled, newUserHref = '/sign-up' }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -61,7 +61,7 @@ export default function SignInForm({ appleEnabled }) {
 
             <div className="stack" style={{ gap: '0.5rem', marginTop: '1.25rem', textAlign: 'center', fontSize: '0.95rem' }}>
                 <Link href="/forgot-password">Forgot your password?</Link>
-                <span>New here? <Link href="/sign-up">Create an account</Link></span>
+                <span>New here? <Link href={newUserHref}>{newUserHref === '/welcome' ? 'Get started' : 'Create an account'}</Link></span>
             </div>
         </AuthShell>
     );

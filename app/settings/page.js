@@ -30,6 +30,8 @@ export default function SettingsPage() {
         absenceNote: '',
         feedbackNote: '',
         financialNote: '',
+        defaultRate: null,
+        role: null,
     });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -100,6 +102,9 @@ export default function SettingsPage() {
     const formatAccountNumber = (value) => {
         return value.replace(/\D/g, '').slice(0, 8);
     };
+
+    const showRegistration = !['nanny', 'assistant'].includes(businessSettings.role)
+        || Boolean(businessSettings.registrationNumber);
 
     return (
         <main>
@@ -187,6 +192,20 @@ export default function SettingsPage() {
                                 placeholder="e.g. you@example.com"
                                 required
                             />
+
+                            <label htmlFor="default-rate">Usual hourly rate (£)</label>
+                            <input
+                                id="default-rate"
+                                type="number"
+                                inputMode="decimal"
+                                min="0"
+                                step="0.01"
+                                aria-describedby="default-rate-hint"
+                                value={businessSettings.defaultRate ?? ''}
+                                onChange={(e) => setBusinessSettings({ ...businessSettings, defaultRate: e.target.value })}
+                                placeholder="e.g. 6.50"
+                            />
+                            <p id="default-rate-hint" style={hintStyle}>New children start on this rate. You can change it for each child.</p>
 
                             <label htmlFor="bank-name">Bank name</label>
                             <input
@@ -285,14 +304,19 @@ export default function SettingsPage() {
                             />
                             <p style={hintStyle}>One line of the address per line.</p>
 
-                            <label htmlFor="registration-number">Ofsted registration number</label>
-                            <input
-                                id="registration-number"
-                                type="text"
-                                value={businessSettings.registrationNumber}
-                                onChange={(e) => setBusinessSettings({ ...businessSettings, registrationNumber: e.target.value })}
-                                placeholder="e.g. EY123456"
-                            />
+                            {/* Nannies and assistants have no Ofsted number of their own */}
+                            {showRegistration && (
+                                <>
+                                    <label htmlFor="registration-number">Ofsted registration number</label>
+                                    <input
+                                        id="registration-number"
+                                        type="text"
+                                        value={businessSettings.registrationNumber}
+                                        onChange={(e) => setBusinessSettings({ ...businessSettings, registrationNumber: e.target.value })}
+                                        placeholder="e.g. EY123456"
+                                    />
+                                </>
+                            )}
 
                             <label htmlFor="unavailable-dates">Unavailable dates for this year</label>
                             <textarea
