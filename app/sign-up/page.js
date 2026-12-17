@@ -1,8 +1,8 @@
 import SignUpForm from '@/components/auth/SignUpForm';
-import { isAppleConfigured } from '@/lib/appleAuth';
+import { isAppleConfigured, isAppleWebConfigured } from '@/lib/appleAuth';
 
 export const metadata = { title: 'Create account · LittleHours' };
 
 export default function SignUpPage() {
-    return <SignUpForm appleEnabled={isAppleConfigured()} />;
+    return <SignUpForm appleEnabled={isAppleConfigured()} appleWebEnabled={isAppleWebConfigured()} />;
 }

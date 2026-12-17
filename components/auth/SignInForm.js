@@ -6,7 +6,7 @@ import AuthShell, { FormError } from '@/components/auth/AuthShell';
 import AppleSignInButton from '@/components/auth/AppleSignInButton';
 import { guarded } from '@/components/auth/guarded';
 
-export default function SignInForm({ appleEnabled, newUserHref = '/sign-up' }) {
+export default function SignInForm({ appleEnabled, appleWebEnabled, newUserHref = '/sign-up' }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -45,7 +45,7 @@ export default function SignInForm({ appleEnabled, newUserHref = '/sign-up' }) {
             )}
             <FormError message={error} />
 
-            {appleEnabled && <AppleSignInButton onError={setError} />}
+            {appleEnabled && <AppleSignInButton onError={setError} webEnabled={appleWebEnabled} />}
 
             <form onSubmit={handleSubmit}>
                 <label htmlFor="email">Email</label>
