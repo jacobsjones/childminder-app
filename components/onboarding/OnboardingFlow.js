@@ -25,7 +25,7 @@ const STEP_VIEWS = {
     preview: PreviewStep,
 };
 
-export default function OnboardingFlow({ appleEnabled }) {
+export default function OnboardingFlow({ appleEnabled, appleWebEnabled }) {
     const [native, setNative] = useState(false);
     const [stepId, setStepId] = useState('welcome');
     const [answers, setAnswers] = useState({});
@@ -119,6 +119,7 @@ export default function OnboardingFlow({ appleEnabled }) {
                         <AccountStep
                             answers={answers}
                             appleEnabled={appleEnabled}
+                            appleWebEnabled={appleWebEnabled}
                             headingRef={headingRef}
                         />
                     ) : (

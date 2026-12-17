@@ -25,7 +25,7 @@ Generate random values with:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-The Apple button stays hidden until all five `APPLE_*` values are set, so the Apple setup can come after the release. The sign-in pages are prerendered, so after adding or changing the `APPLE_*` values you must **redeploy** for the button to appear.
+The Apple button stays hidden until `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` and `APPLE_APP_BUNDLE_IDENTIFIER` are set; with those four it shows **in the iPhone app only**. `APPLE_CLIENT_ID` (a Services ID) is needed only for Sign in with Apple on the website, so it can be left out. The sign-in pages are prerendered, so after adding or changing the `APPLE_*` values you must **redeploy** for the button to appear.
 
 ## Sign in with Apple (developer.apple.com → Certificates, Identifiers & Profiles)
 

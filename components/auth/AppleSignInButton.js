@@ -7,8 +7,8 @@ import { hasNativeAppleSignIn, NativeAppleSignIn } from '@/lib/nativeAppleSignIn
 
 // 'web': redirect to Apple. 'native': the iOS sheet. null: hidden, e.g. an
 // older iOS build without the plugin, where a redirect would open Safari.
-function detectMode() {
-    if (!Capacitor.isNativePlatform()) return 'web';
+function detectMode(webEnabled) {
+    if (!Capacitor.isNativePlatform()) return webEnabled ? 'web' : null;
     return hasNativeAppleSignIn() ? 'native' : null;
 }
 
@@ -18,14 +18,16 @@ const APPLE_ERROR = 'Sign in with Apple didn’t work. Please try again.';
 // web flow leaves the page for Apple and comes back to '/' instead.
 const goHome = () => { window.location.href = '/'; };
 
-export default function AppleSignInButton({ onError, onSignedIn = goHome, label = 'Sign in with Apple' }) {
+// webEnabled: the website can sign in with Apple too (a Services ID is set).
+// Without it the button shows only in the iPhone app.
+export default function AppleSignInButton({ onError, onSignedIn = goHome, label = 'Sign in with Apple', webEnabled = false }) {
     const [mode, setMode] = useState(null);
     const [busy, setBusy] = useState(false);
 
     useEffect(() => {
-        const timer = setTimeout(() => setMode(detectMode()), 0);
+        const timer = setTimeout(() => setMode(detectMode(webEnabled)), 0);
         return () => clearTimeout(timer);
-    }, []);
+    }, [webEnabled]);
 
     if (!mode) return null;
 

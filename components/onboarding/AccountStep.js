@@ -19,7 +19,7 @@ async function saveAndOpen() {
     window.location.href = '/';
 }
 
-export default function AccountStep({ answers, appleEnabled, headingRef }) {
+export default function AccountStep({ answers, appleEnabled, appleWebEnabled, headingRef }) {
     const [error, setError] = useState('');
     const alreadyExists = error.startsWith('That email already has an account');
 
@@ -33,7 +33,7 @@ export default function AccountStep({ answers, appleEnabled, headingRef }) {
                 <p style={{ margin: '-0.5rem 0 1rem' }}><Link href="/sign-in" style={{ color: 'var(--leaf-deep)', fontWeight: 600 }}>Sign in instead</Link></p>
             )}
 
-            {appleEnabled && <AppleSignInButton onError={setError} onSignedIn={saveAndOpen} label="Continue with Apple" />}
+            {appleEnabled && <AppleSignInButton onError={setError} onSignedIn={saveAndOpen} label="Continue with Apple" webEnabled={appleWebEnabled} />}
 
             <EmailSignUpFields name={answers.name} onError={setError} onSignedUp={saveAndOpen} />
 
